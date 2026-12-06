@@ -108,7 +108,10 @@ dotIdentifierParser :: Parser Identifier
 dotIdentifierParser = char '.' *> identifierParser <* skipHorizontalSpace
 
 identifierParser :: Parser Identifier
-identifierParser = toIdentifier <$> ((:) <$> letter_ <*> many alphaNum_)
+identifierParser = toIdentifier . toString . Text.intercalate "::" <$> identifierSegmentParser `sepBy1` string "::"
+
+identifierSegmentParser :: Parser Text
+identifierSegmentParser = toText <$> ((:) <$> letter_ <*> many alphaNum_)
 
 fileNameParser :: Parser Identifier
 fileNameParser = toIdentifier <$> ((:) <$> letter <*> many alphaNumDot_)

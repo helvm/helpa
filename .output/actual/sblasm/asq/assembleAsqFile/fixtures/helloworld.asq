@@ -1,0 +1,8 @@
+loop: hello -1 ?+1
+minusOne loop ?+1
+minusOne checkEnd+1 ?+1
+checkEnd: z hello -1
+z z loop
+. minusOne: -1
+. hello: 72 69 76 76 79 44 32 87 79 82 76 68 33 10 0
+. z: 0

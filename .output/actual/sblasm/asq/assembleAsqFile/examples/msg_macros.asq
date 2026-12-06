@@ -1,0 +1,44 @@
+z z main
+helloWorld:
+?+2 ?+1 0
+__macro_4__loop __macro_4__loop ?+1
+__macro_4__checkEnd+1 __macro_4__checkEnd+1 ?+1
+__macro_4__nAddr __macro_4__loop ?+1
+__macro_4__nAddr __macro_4__checkEnd+1 ?+1
+__macro_4__loop: hello -1 ?+1
+__sblasm_literal_n1 __macro_4__loop ?+1
+__sblasm_literal_n1 __macro_4__checkEnd+1 ?+1
+__macro_4__checkEnd: z hello __macro_4__done
+z z __macro_4__loop
+. __macro_4__nAddr: 0-(hello)
+__macro_4__done:
+z z helloWorld
+byeWorld:
+?+2 ?+1 0
+__macro_7__loop __macro_7__loop ?+1
+__macro_7__checkEnd+1 __macro_7__checkEnd+1 ?+1
+__macro_7__nAddr __macro_7__loop ?+1
+__macro_7__nAddr __macro_7__checkEnd+1 ?+1
+__macro_7__loop: bye -1 ?+1
+__sblasm_literal_n1 __macro_7__loop ?+1
+__sblasm_literal_n1 __macro_7__checkEnd+1 ?+1
+__macro_7__checkEnd: z bye __macro_7__done
+z z __macro_7__loop
+. __macro_7__nAddr: 0-(bye)
+__macro_7__done:
+z z byeWorld
+. hello: 72 69 76 76 79 44 32 87 79 82 76 68 33 10 0
+. bye: 66 89 69 44 32 87 79 82 76 68 33 10 0
+. z: 0
+main:
+__macro_12__ret helloWorld+2 ?+1
+__macro_12__jump: z z helloWorld+3
+. __macro_12__ret: 0-(?+1)
+__macro_13__ret byeWorld+2 ?+1
+__macro_13__jump: z z byeWorld+3
+. __macro_13__ret: 0-(?+1)
+__macro_14__ret helloWorld+2 ?+1
+__macro_14__jump: z z helloWorld+3
+. __macro_14__ret: 0-(?+1)
+z z -1
+. __sblasm_literal_n1: -1

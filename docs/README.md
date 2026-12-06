@@ -42,12 +42,12 @@ THAT is an Paradise Assembler to Esoteric Languages (EsoLangs)
 ## Features
 Currently, 🏭 🌾 **HELPA** assembler can assemble esoteric languages:
 * ❤️ [ETA Assembler Language](http://www.miketaylor.org.uk/tech/eta/doc/easman.html)
+* 💚 Piet Assembler Language
 * 💙 [SubLeq](http://mazonka.com/subleq/) Assembler Language
 * 🤍 [WhiteSpace Assembler Language](https://helvm.github.io/wsa/intro.html)
 
 [comment]: <> (* 🌈 BrainFuck Assembler Language)
 [comment]: <> (* 💛 Malbolge Assembler Language)
-[comment]: <> (* 💚 Piet Assembler Language)
 [comment]: <> (* 🖤 WMachine Assembler Language)
 
 ## For Users

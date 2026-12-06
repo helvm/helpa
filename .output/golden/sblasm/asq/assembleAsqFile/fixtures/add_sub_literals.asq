@@ -1,0 +1,8 @@
+__sblasm_literal_3 a ?+1
+__sblasm_literal_n3 b ?+1
+z z -1
+. a: 5
+. b: 6
+. z: 0
+. __sblasm_literal_n3: -3
+. __sblasm_literal_3: 3

@@ -1,5 +1,6 @@
 module HelVM.HelPA.Assemblers.Backend.ASQ.EsoLangs.AsmParser (
   parseAssemblyText,
+  parseExpressionText,
 ) where
 
 import           HelVM.HelPA.Assemblers.Backend.ASQ.EsoLangs.Instruction
@@ -19,6 +20,9 @@ import           Data.Attoparsec.Text
 
 parseAssemblyText :: MonadSafe m => Text -> m InstructionList
 parseAssemblyText = liftEitherLegacy . parseOnly (instructionListParser <* endOfInput)
+
+parseExpressionText :: MonadSafe m => Text -> m Expression
+parseExpressionText = liftEitherLegacy . parseOnly (expressionParser <* endOfInput)
 
 instructionListParser :: Parser InstructionList
 instructionListParser = skipManyComment *> skipHorizontalSpace *> many (instructionParser <* skipHorizontalSpace <* skipManyComment)

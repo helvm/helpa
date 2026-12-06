@@ -2,6 +2,7 @@ module HelVM.HelPA.Assemblers.Frontend.SblAsm.FileExtra (
   buildAbsolutePathToSqFile,
   buildAbsolutePathToIlFile,
   buildAbsolutePathToAsqFile,
+  buildAbsolutePathToAsqSourceFile,
   buildAsqFileName,
   asqDir,
   lang,
@@ -10,13 +11,16 @@ module HelVM.HelPA.Assemblers.Frontend.SblAsm.FileExtra (
 import           System.FilePath.Posix
 
 buildAbsolutePathToSqFile :: FilePath -> FilePath
-buildAbsolutePathToSqFile fileName = lang </> "sq" </> fileName <.> "sq"
+buildAbsolutePathToSqFile fileName = "sblasm" </> "sq" </> fileName <.> "sq"
 
 buildAbsolutePathToIlFile :: FilePath -> FilePath
-buildAbsolutePathToIlFile fileName = lang </> "il" </> fileName <.> "il"
+buildAbsolutePathToIlFile fileName = "sblasm" </> "il" </> fileName <.> "il"
 
 buildAbsolutePathToAsqFile :: FilePath -> FilePath
 buildAbsolutePathToAsqFile fileName = asqDir </> buildAsqFileName fileName
+
+buildAbsolutePathToAsqSourceFile :: FilePath -> FilePath
+buildAbsolutePathToAsqSourceFile fileName = "sblasm" </> "asq" </> fileName <.> "asq"
 
 buildAsqFileName :: FilePath -> FilePath
 buildAsqFileName fileName = fileName <.> lang

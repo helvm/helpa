@@ -1,19 +1,20 @@
 module Main where
 
 import           AppOptions
-import qualified HelVM.HelPA.Assemblers.Backend.ASQ.Assembler   as ASQ
+import qualified HelVM.HelPA.Assemblers.Backend.ASQ.Assembler     as ASQ
 
-import qualified HelVM.HelPA.Assemblers.Backend.EAS.Assembler   as EAS
+import qualified HelVM.HelPA.Assemblers.Backend.EAS.Assembler     as EAS
 
-import qualified HelVM.HelPA.Assemblers.Frontend.Piet.Assembler as Piet
-import qualified HelVM.HelPA.Assemblers.Frontend.WSA.Assembler  as WSA
+import qualified HelVM.HelPA.Assemblers.Frontend.Piet.Assembler   as Piet
+import qualified HelVM.HelPA.Assemblers.Frontend.SblAsm.Assembler as SblAsm
+import qualified HelVM.HelPA.Assemblers.Frontend.WSA.Assembler    as WSA
 
 import           HelVM.HelPA.Assembler.API.SourcePath
 
 import           HelVM.HelPA.Assembler.IO.BusinessIO
 
-import qualified Data.ByteString                                as ByteString
-import           System.FilePath.Posix                          (replaceExtension)
+import qualified Data.ByteString                                  as ByteString
+import           System.FilePath.Posix                            (replaceExtension)
 
 
 import           HelVM.HelIO.Control.Control
@@ -40,11 +41,13 @@ sourcePath :: AppOptions -> SourcePath
 sourcePath options = SourcePath {dirPath = dir options, filePath = file options}
 
 eval :: BIO m => LangCommand -> SourcePath -> m Text
-eval HAPAPLCommand        = hapapl
-eval (ASQCommand options) = ASQ.assembleFile options
-eval EASCommand           = EAS.assembleFile
-eval (WSACommand options) = WSA.assembleFile options
-eval (PIETCommand _)      = const (liftError "Piet assembler writes a PPM file")
+eval HAPAPLCommand                             = hapapl
+eval (ASQCommand options)                      = ASQ.assembleFile options
+eval (SblAsmCommand options SblAsmMachineCode) = SblAsm.assembleFileWithOptions options
+eval (SblAsmCommand _ SblAsmAsqSource)         = SblAsm.assembleAsqFile
+eval EASCommand                                = EAS.assembleFile
+eval (WSACommand options)                      = WSA.assembleFile options
+eval (PIETCommand _)                           = const (liftError "Piet assembler writes a PPM file")
 
 hapapl :: BIO m => SourcePath -> m Text
 hapapl _ = liftError "HAPAPL is not supported now"

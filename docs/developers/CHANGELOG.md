@@ -1,5 +1,8 @@
 # 📅 Revision history for HelPA
 
+## 0.6.0.0 -- 2026-12-07
+* Implement `SblAms` assembler
+
 ## 0.5.0.0 -- 2026-12-06
 * Implement `piet` assembler
 

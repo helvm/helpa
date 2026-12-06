@@ -1,0 +1,14 @@
+z z std::End
+. z: 0
+std::End:
+z z misc::End
+misc::End:
+__sblasm_literal_n1 a ?+1
+a z ?+1
+z b ?+1
+z z ?+1
+b b ?+1
+z z -1
+. a: 5
+. b: 6
+. __sblasm_literal_n1: -1

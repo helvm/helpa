@@ -269,6 +269,7 @@ test-suite helpa-test
     HelVM.HelPA.Assemblers.Frontend.Piet.FileExtra
 
     HelVM.HelPA.Assemblers.Frontend.SblAsm.AsmParserSpec
+    HelVM.HelPA.Assemblers.Frontend.SblAsm.AssemblerSpec
     HelVM.HelPA.Assemblers.Frontend.SblAsm.FileExtra
 
     HelVM.HelPA.Assemblers.Frontend.WSA.AsmParserSpec

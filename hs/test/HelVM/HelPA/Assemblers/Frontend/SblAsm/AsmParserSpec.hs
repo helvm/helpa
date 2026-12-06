@@ -17,7 +17,7 @@ import           Test.Hspec                                       (Spec, describ
 
 spec :: Spec
 spec = do
-  let parseAssemblyApp = "parseAssemblyApp" </> "sblasm"
+  let parseAssemblyApp = "parseAssemblyApp"
   let examples = "examples"
 --  let fixtures = "fixtures"
   let parseAssemblyFile fileName = parseAssemblyText <$> readFileTextUtf8 fileName

@@ -1,6 +1,7 @@
 module HelVM.HelPA.Assemblers.Backend.ASQ.EsoLangs.Assembler (
   assembleFile,
   assembleText,
+  assembleInstructions,
 ) where
 
 import           HelVM.HelPA.Assemblers.Backend.ASQ.EsoLangs.AsmParser
@@ -19,7 +20,10 @@ assembleFile :: BIO m => AssemblyOptions -> SourcePath -> m Text
 assembleFile options sourcePath = assembleText options =<< wReadFile (filePath sourcePath)
 
 assembleText :: MonadSafe m => AssemblyOptions -> Text -> m Text
-assembleText options code = reduceAndGenerateCode options =<< parseAssemblyText code
+assembleText options code = assembleInstructions options =<< parseAssemblyText code
+
+assembleInstructions :: MonadSafe m => AssemblyOptions -> InstructionList -> m Text
+assembleInstructions = reduceAndGenerateCode
 
 reduceAndGenerateCode :: MonadSafe m => AssemblyOptions -> InstructionList -> m Text
 reduceAndGenerateCode options il = generateCode (separator options) <$> reduce (addOutLabel options) (questionMark options) il

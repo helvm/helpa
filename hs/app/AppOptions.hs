@@ -22,17 +22,24 @@ langCommandParser :: Parser LangCommand
 langCommandParser = subparser
   (  command "hapapl" (info (pure HAPAPLCommand <**> helper) (progDesc "HAPAPL assembler"))
   <> command "asq"    (info (asqParser <**> helper) (progDesc "ASQ assembler"))
+  <> command "sblasm" (info (sblAsmParser <**> helper) (progDesc "SblAsm assembler"))
   <> command "eas"    (info (pure EASCommand <**> helper) (progDesc "EAS assembler"))
   <> command "wsa"    (info (wsaParser <**> helper) (progDesc "WhiteSpace assembler"))
   <> command "piet"   (info (pietParser <**> helper) (progDesc "Piet assembler"))
   )
 
 asqParser :: Parser LangCommand
-asqParser = ASQCommand <$> (ASQ.AssemblyOptions
+asqParser = ASQCommand <$> asqAssemblyOptionsParser
+
+sblAsmParser :: Parser LangCommand
+sblAsmParser = SblAsmCommand <$> asqAssemblyOptionsParser <*> flag SblAsmMachineCode SblAsmAsqSource (long "emit-asq" <> help "Emit preprocessed source in ASQ syntax")
+
+asqAssemblyOptionsParser :: Parser ASQ.AssemblyOptions
+asqAssemblyOptionsParser = ASQ.AssemblyOptions
   <$> flag Space EOL (long "eolSeparator" <> short 'S' <> help "Use EOL separator")
   <*> flag CurrentAddress NextAddress (long "nextAddressForQuestionMark" <> short 'Q' <> help "Use next address for question mark")
   <*> switch (long "addOutLabel" <> help "Add OUT label")
-  <*> option auto (long "version" <> short 'V' <> help "ASQ assembler version" <> value defaultVersion <> showDefault))
+  <*> option auto (long "version" <> short 'V' <> help "ASQ assembler version" <> value defaultVersion <> showDefault)
 
 wsaParser :: Parser LangCommand
 wsaParser = WSACommand <$> (WSA.AssemblyOptions
@@ -61,9 +68,12 @@ data AppOptions = AppOptions
 data LangCommand
   = HAPAPLCommand
   | ASQCommand !ASQ.AssemblyOptions
+  | SblAsmCommand !ASQ.AssemblyOptions !SblAsmOutput
   | EASCommand
   | WSACommand !WSA.AssemblyOptions
   | PIETCommand !PietPpmFormat
+
+data SblAsmOutput = SblAsmMachineCode | SblAsmAsqSource
 
 data PietPpmFormat = P3 | P6
   deriving stock (Eq, Show)
