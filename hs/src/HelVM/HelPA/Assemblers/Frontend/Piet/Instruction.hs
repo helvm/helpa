@@ -33,7 +33,8 @@ data BranchIdentifierDirection = Backward | Forward
   deriving stock (Eq , Read , Show)
 
 data Command =
-    Push
+    Ext
+  | Push
   | Pop
   | Add
   | Sub

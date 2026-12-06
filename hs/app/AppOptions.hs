@@ -1,14 +1,11 @@
-{-# LANGUAGE DataKinds          #-}
-{-# LANGUAGE ExplicitNamespaces #-}
-
 module AppOptions where
 
-import           Lang
-
+import qualified HelVM.HelPA.Assemblers.Backend.ASQ.API.AssemblyOptions as ASQ
 import           HelVM.HelPA.Assemblers.Backend.ASQ.API.QuestionMark
 import           HelVM.HelPA.Assemblers.Backend.ASQ.API.Version
 
 import           HelVM.HelPA.Assemblers.Backend.WSA.API.TokenType
+import qualified HelVM.HelPA.Assemblers.Backend.WSA.AssemblyOptions     as WSA
 
 import           HelVM.HelPA.Assembler.API.Separator
 
@@ -16,88 +13,57 @@ import           Options.Applicative
 
 optionParser :: Parser AppOptions
 optionParser = AppOptions
-  <$> option auto  (  long    "lang"
-                   <> short   'l'
-                   <> metavar "[LANG]"
-                   <> help   ("Language to exceptTAssembleFile " <> show langs)
-                   <> value    HAPAPL
-                   <> showDefault
-                   )
-  <*> option auto  (  long    "version"
-                   <> short   'V'
-                   <> help    "Version of Assembler (only for SQ)"
-                   <> value    defaultVersion
-                   <> showDefault
-                   )
-  <*> flag Space EOL
-                   (  long    "eolSeparator"
-                   <> short   'S'
-                   <> help    "EOL separator (only for SQ)"
-                   <> showDefault
-                   )
-  <*> flag CurrentAddress NextAddress
-                   (  long    "nextAddressForQuestionMark"
-                   <> short   'Q'
-                   <> help    "Type of Question Mark (only for SQ)"
-                   <> showDefault
-                   )
-  <*> switch       (  long    "addOutLabel"
-                   <> help    "Add OUT label (only for SQ)"
-                   <> showDefault
-                   )
-  <*> option auto  (  long    "tokenType"
-                   <> short   'T'
-                   <> help    "Type of Tokens (only for WS)"
-                   <> value    defaultTokenType
-                   <> showDefault
-                   )
-  <*> switch       (  long    "debug"
-                   <> short   'D'
-                   <> help    "Debug (only for WS)"
-                   <> showDefault
-                   )
-  <*> switch       (  long    "startOfInstruction"
-                   <> short   'S'
-                   <> help    "StartOfInstruction (only for WS)"
-                   <> showDefault
-                   )
-  <*> switch       (  long    "endOfLine"
-                   <> short   'E'
-                   <> help    "EndOfLine (only for WS)"
-                   <> showDefault
-                   )
-  <*> switch       (  long    "print-logs"
-                   <> short   'L'
-                   <> help    "Pring logs to strerr"
-                   <> showDefault
-                   )
-  <*> argument str (  metavar "FILE"
-                   <> help   "File to assemble"
-                   <> showDefault
-                   )
-  <*> argument str (  metavar "DIR"
-                   <> help   "Directory with library"
-                   <> value "."
-                   <> showDefault
-                   )
+  <$> langCommandParser
+  <*> switch (long "print-logs" <> short 'L' <> help "Print logs to stderr")
+  <*> argument str (metavar "FILE" <> help "File to assemble")
+  <*> argument str (metavar "DIR" <> help "Directory with library" <> value "." <> showDefault)
+
+langCommandParser :: Parser LangCommand
+langCommandParser = subparser
+  (  command "hapapl" (info (pure HAPAPLCommand <**> helper) (progDesc "HAPAPL assembler"))
+  <> command "asq"    (info (asqParser <**> helper) (progDesc "ASQ assembler"))
+  <> command "eas"    (info (pure EASCommand <**> helper) (progDesc "EAS assembler"))
+  <> command "wsa"    (info (wsaParser <**> helper) (progDesc "WhiteSpace assembler"))
+  <> command "piet"   (info (pietParser <**> helper) (progDesc "Piet assembler"))
+  )
+
+asqParser :: Parser LangCommand
+asqParser = ASQCommand <$> (ASQ.AssemblyOptions
+  <$> flag Space EOL (long "eolSeparator" <> short 'S' <> help "Use EOL separator")
+  <*> flag CurrentAddress NextAddress (long "nextAddressForQuestionMark" <> short 'Q' <> help "Use next address for question mark")
+  <*> switch (long "addOutLabel" <> help "Add OUT label")
+  <*> option auto (long "version" <> short 'V' <> help "ASQ assembler version" <> value defaultVersion <> showDefault))
+
+wsaParser :: Parser LangCommand
+wsaParser = WSACommand <$> (WSA.AssemblyOptions
+  <$> option auto (long "tokenType" <> short 'T' <> help "WhiteSpace token type" <> value defaultTokenType <> showDefault)
+  <*> switch (long "debug" <> short 'D' <> help "Generate debug instructions")
+  <*> switch (long "startOfInstruction" <> short 'S' <> help "Add start of instruction")
+  <*> switch (long "endOfLine" <> short 'E' <> help "Add EOL"))
+
+pietParser :: Parser LangCommand
+pietParser = PIETCommand <$> option (eitherReader parsePietPpmFormat) (long "ppm-format" <> metavar "p3|p6" <> help "Piet PPM format" <> value P6 <> showDefault)
+
+parsePietPpmFormat :: String -> Either String PietPpmFormat
+parsePietPpmFormat "p3" = Right P3
+parsePietPpmFormat "P3" = Right P3
+parsePietPpmFormat "p6" = Right P6
+parsePietPpmFormat "P6" = Right P6
+parsePietPpmFormat _    = Left "Expected p3 or p6"
 
 data AppOptions = AppOptions
-  { lang                       :: !Lang
-  , version                    :: !Version
-  , eolSeparator               :: !Separator
-  , nextAddressForQuestionMark :: !QuestionMark
-  , addOutLabel                :: !AddOutLabel
-  , tokenType                  :: !TokenType
-  , debug                      :: !Debug
-  , startOfInstruction         :: !StartOfInstruction
-  , endOfLine                  :: !StartOfInstruction
-  , printLogs                  :: !PrintLogs
-  , file                       :: !String
-  , dir                        :: !String
+  { langCommand :: !LangCommand
+  , printLogs   :: !Bool
+  , file        :: !FilePath
+  , dir         :: !FilePath
   }
 
-type AddOutLabel                = Bool
-type Debug                      = Bool
-type StartOfInstruction         = Bool
-type EndOfLine                  = Bool
-type PrintLogs                  = Bool
+data LangCommand
+  = HAPAPLCommand
+  | ASQCommand !ASQ.AssemblyOptions
+  | EASCommand
+  | WSACommand !WSA.AssemblyOptions
+  | PIETCommand !PietPpmFormat
+
+data PietPpmFormat = P3 | P6
+  deriving stock (Eq, Show)

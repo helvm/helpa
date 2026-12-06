@@ -1,9 +1,11 @@
 module HelVM.HelPA.Assemblers.Frontend.Piet.AsmParserSpec (spec) where
 
 import           HelVM.HelPA.Assemblers.Frontend.Piet.AsmParser
+import qualified HelVM.HelPA.Assemblers.Frontend.Piet.Assembler   as Piet
 import           HelVM.HelPA.Assemblers.Frontend.Piet.FileExtra
 import           HelVM.HelPA.Assemblers.Frontend.Piet.Instruction
 
+import           HelVM.HelPA.Assembler.API.SourcePath
 import           HelVM.HelPA.Assembler.Macro
 import           HelVM.HelPA.Assembler.Value
 
@@ -38,6 +40,12 @@ spec = do
             ] $ \ fileName ->
         it fileName $
           safeIOToPTextIO (parseAssemblyLang fileName) `goldenShouldIO` buildAbsolutePathToIlFile (parseAssemblyApp </> fileName)
+
+  describe "assemble examples to PPM" $
+    forM_ ["fizzbuzz", "print", "quest", "readln", "scan"] $ \fileName -> do
+      let sourcePath = SourcePath langDir (langDir </> fileName <.> lang)
+      it ("p6/" <> fileName) $ Piet.assembleFile sourcePath `goldenShouldControlByteString` buildAbsolutePathToPpmFile "p6" ("assembleFile" </> fileName)
+      it ("p3/" <> fileName) $ Piet.assembleFileP3 sourcePath `goldenShouldControlByteString` buildAbsolutePathToPpmFile "p3" ("assembleFile" </> fileName)
 
   describe "Directive " $
     forM_ [ ("1"                           , PushInteger 1)
@@ -82,3 +90,4 @@ spec = do
           , ("macro 0 br.0f readln def"    , [Def [] "readln" [Micro (Directive (PushInteger 0)),Micro (Directive (Branch Nothing Nothing (BLNatural (Just Forward) 0) ))]])
           ] $ \(line , il) ->
       it line $ parseAssemblyText (toText line) `shouldSafe` il
+

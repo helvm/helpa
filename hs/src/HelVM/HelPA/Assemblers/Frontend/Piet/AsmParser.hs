@@ -102,7 +102,8 @@ preBranchParser = try $ symbols sc ["br" , "b"]
 
 commandParser :: Parser Command
 commandParser = symbolsParser sc
-  [ Push   >< "push"
+  [ Ext    >< "ext"
+  , Push   >< "push"
   , Pop    >< "pop"
   , Add    >< "add"
   , Sub    >< "sub"

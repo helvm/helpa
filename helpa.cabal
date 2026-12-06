@@ -1,7 +1,7 @@
 cabal-version:         2.4
 
 name:                  helpa
-version:               0.4.6.11
+version:               0.5.0.0
 
 synopsis:              HELPA - Heavenly Esoteric Little Portable Assembler to esoteric languages
 description:           Please see the README on GitHub at <https://github.com/helvm/helpa#readme>
@@ -12,7 +12,7 @@ license:               Apache-2.0
 license-file:          docs/license/LICENSE-APACHE
 author:                Kamil Adam
 maintainer:            kamil.adam.zabinski@gmail.com
-copyright:             2020-2025 WriteOnly Developers
+copyright:             2020-2026 WriteOnly Developers
 
 category:              Language
 build-type:            Simple
@@ -33,8 +33,8 @@ flag ghcoptions
 
 common common-options
   build-depends:
-      base                 <  4.21
-    , relude               == 1.2.2.0
+      base                 <  4.22
+    , relude               <  1.3
   mixins:
       base hiding (Prelude)
     , relude (Relude as Prelude, Relude.Extra, Data.Text)
@@ -179,7 +179,10 @@ library
     HelVM.HelPA.Assemblers.Frontend.EIR.Reducer
 
     HelVM.HelPA.Assemblers.Frontend.Piet.AsmParser
+    HelVM.HelPA.Assemblers.Frontend.Piet.Assembler
     HelVM.HelPA.Assemblers.Frontend.Piet.Instruction
+    HelVM.HelPA.Assemblers.Frontend.Piet.Layout
+    HelVM.HelPA.Assemblers.Frontend.Piet.Ppm
 
     HelVM.HelPA.Assemblers.Frontend.SblAsm.AsmParser
     HelVM.HelPA.Assemblers.Frontend.SblAsm.Assembler
@@ -194,6 +197,7 @@ library
 
   build-depends:
       helio
+    , bytestring
     , megaparsec
     , attoparsec
     , composition-extra
@@ -212,10 +216,11 @@ executable helpa
   main-is:             Main.hs
   other-modules:
     AppOptions
-    Lang
   build-depends:
       helio
     , helpa
+    , bytestring
+    , filepath
     , optparse-applicative
   ghc-options:
     -threaded
@@ -285,6 +290,7 @@ test-suite helpa-test
     , helio
     , helpa
 
+    , bytestring
     , filepath
     , stm
     , time

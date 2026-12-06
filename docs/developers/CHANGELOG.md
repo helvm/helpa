@@ -1,5 +1,8 @@
 # 📅 Revision history for HelPA
 
+## 0.5.0.0 -- 2026-12-06
+* Implement `piet` assembler
+
 ## 0.4.6.11 -- 2025-03-04
 * Fix `piet` parser
 

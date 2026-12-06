@@ -1,5 +1,6 @@
 module HelVM.HelPA.Assemblers.Frontend.Piet.FileExtra (
   buildAbsolutePathToPnmFile,
+  buildAbsolutePathToPpmFile,
   buildAbsolutePathToIlFile,
   libDir,
   appDir,
@@ -12,6 +13,9 @@ import           System.FilePath.Posix
 
 buildAbsolutePathToPnmFile :: FilePath -> FilePath
 buildAbsolutePathToPnmFile fileName = lang </> "pnm" </> fileName <.> "pnm"
+
+buildAbsolutePathToPpmFile :: FilePath -> FilePath -> FilePath
+buildAbsolutePathToPpmFile format fileName = lang </> "ppm" </> format </> fileName <.> "ppm"
 
 buildAbsolutePathToIlFile :: FilePath -> FilePath
 buildAbsolutePathToIlFile fileName = lang </> "il" </> fileName <.> "il"

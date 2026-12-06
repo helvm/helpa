@@ -1,19 +1,19 @@
 module Main where
 
 import           AppOptions
-import           Lang
+import qualified HelVM.HelPA.Assemblers.Backend.ASQ.Assembler   as ASQ
 
-import qualified HelVM.HelPA.Assemblers.Backend.ASQ.API.AssemblyOptions as ASQ
-import qualified HelVM.HelPA.Assemblers.Backend.ASQ.Assembler           as ASQ
+import qualified HelVM.HelPA.Assemblers.Backend.EAS.Assembler   as EAS
 
-import qualified HelVM.HelPA.Assemblers.Backend.EAS.Assembler           as EAS
-
-import qualified HelVM.HelPA.Assemblers.Backend.WSA.AssemblyOptions     as WSA
-import qualified HelVM.HelPA.Assemblers.Frontend.WSA.Assembler          as WSA
+import qualified HelVM.HelPA.Assemblers.Frontend.Piet.Assembler as Piet
+import qualified HelVM.HelPA.Assemblers.Frontend.WSA.Assembler  as WSA
 
 import           HelVM.HelPA.Assembler.API.SourcePath
 
 import           HelVM.HelPA.Assembler.IO.BusinessIO
+
+import qualified Data.ByteString                                as ByteString
+import           System.FilePath.Posix                          (replaceExtension)
 
 
 import           HelVM.HelIO.Control.Control
@@ -26,20 +26,25 @@ main = run =<< execParser opts where
   opts = info (optionParser <**> helper)
       ( fullDesc
      <> header "HelPA: Heavenly Esoteric Little Portable Assembler to Esoteric Languages implemented in Haskell"
-     <> progDesc "" )
+     <> progDesc "Assemble source files using a language subcommand." )
 
 run :: AppOptions -> IO ()
-run (AppOptions lang version separator questionMark addOutLabel tokenType debug startOfInstruction endOfLine printLogs dir file) =
-  putTextLn =<< controlTToIO printLogs (eval lang asqOptions wsaOptions sourcePath) where  --FIXME Bug in relude doc for putTextLn
-    asqOptions   = ASQ.AssemblyOptions {version=version, questionMark=questionMark, separator=separator , addOutLabel=addOutLabel}
-    wsaOptions   = WSA.AssemblyOptions {tokenType=tokenType, debug=debug , startOfInstruction=startOfInstruction , endOfLine=endOfLine}
-    sourcePath   = SourcePath {dirPath = dir , filePath = file}
+run options@AppOptions {langCommand = PIETCommand format} = writeFileBS (replaceExtension (file options) "ppm") =<< controlTToIO (printLogs options) (assemblePiet format (sourcePath options))
+run options = putTextLn =<< controlTToIO (printLogs options) (eval (langCommand options) (sourcePath options))
 
-eval :: BIO m => Lang -> ASQ.AssemblyOptions -> WSA.AssemblyOptions -> SourcePath -> m Text
-eval ASQ    asqOptions _          = ASQ.assembleFile asqOptions
-eval EAS    _          _          = EAS.assembleFile
-eval WSA    _          wsaOptions = WSA.assembleFile wsaOptions
-eval HAPAPL _          _          = hapapl
+assemblePiet :: BIO m => PietPpmFormat -> SourcePath -> m ByteString.ByteString
+assemblePiet P3 = Piet.assembleFileP3
+assemblePiet P6 = Piet.assembleFile
+
+sourcePath :: AppOptions -> SourcePath
+sourcePath options = SourcePath {dirPath = dir options, filePath = file options}
+
+eval :: BIO m => LangCommand -> SourcePath -> m Text
+eval HAPAPLCommand        = hapapl
+eval (ASQCommand options) = ASQ.assembleFile options
+eval EASCommand           = EAS.assembleFile
+eval (WSACommand options) = WSA.assembleFile options
+eval (PIETCommand _)      = const (liftError "Piet assembler writes a PPM file")
 
 hapapl :: BIO m => SourcePath -> m Text
 hapapl _ = liftError "HAPAPL is not supported now"

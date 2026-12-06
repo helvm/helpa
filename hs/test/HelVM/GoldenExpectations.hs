@@ -6,6 +6,7 @@ module HelVM.GoldenExpectations (
   goldenShouldSafe,
   goldenShouldIO,
   goldenShouldBe,
+  goldenShouldControlByteString,
 ) where
 
 import           HelVM.HelIO.Control.Control
@@ -14,6 +15,7 @@ import           HelVM.HelIO.Control.Safe
 import           HelVM.HelIO.Extra
 
 import           Control.Type.Operator
+import qualified Data.ByteString             as ByteString
 import           System.FilePath.Posix
 
 import           Test.Hspec.Core.Spec
@@ -51,6 +53,26 @@ goldenShouldBe actualOutput fileName =
     actualFile = Just (".output" </> "actual" </> fileName),
     failFirstTime = False
   }
+
+goldenShouldControlByteString :: ControlT IO ByteString.ByteString -> FilePath -> GoldenExpectations ByteString.ByteString
+goldenShouldControlByteString actualOutput = goldenShouldIOByteString (controlTToIOWithLogs actualOutput)
+
+goldenShouldIOByteString :: IO ByteString.ByteString -> FilePath -> GoldenExpectations ByteString.ByteString
+goldenShouldIOByteString actualOutputIO fileName = GoldenExpectations $ flip goldenShouldByteString fileName <$> actualOutputIO
+
+goldenShouldByteString :: ByteString.ByteString -> FilePath -> Golden ByteString.ByteString
+goldenShouldByteString actualOutput fileName = Golden {
+    output = actualOutput,
+    encodePretty = encodePpmDiagnostic,
+    writeToFile = writeFileBS,
+    readFromFile = readFileBS,
+    goldenFile = ".output" </> "golden" </> fileName,
+    actualFile = Just (".output" </> "actual" </> fileName),
+    failFirstTime = False
+  }
+
+encodePpmDiagnostic :: ByteString.ByteString -> String
+encodePpmDiagnostic bytes = "PPM: " <> show (ByteString.length bytes) <> " bytes, header " <> show (ByteString.take 32 bytes)
 
 ----
 
